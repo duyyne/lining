@@ -11,12 +11,14 @@ import { AuthenticationModule, Duration } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { CartModule } from './cart/cart.module';
 import { OrdersModule } from './orders/orders.module';
+import { validate } from './config/validate';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
+      validate: validate,
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
