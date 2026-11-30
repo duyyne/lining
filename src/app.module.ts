@@ -12,6 +12,8 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { CartModule } from './cart/cart.module';
 import { OrdersModule } from './orders/orders.module';
 import { validate } from './config/validate';
+import { APP_FILTER } from '@nestjs/core';
+import { TypeOrmExceptionFilter } from './common/filters/ypeorm-exception.filter';
 
 @Module({
   imports: [
@@ -61,6 +63,9 @@ import { validate } from './config/validate';
     OrdersModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_FILTER, useClass: TypeOrmExceptionFilter },
+  ],
 })
 export class AppModule {}
