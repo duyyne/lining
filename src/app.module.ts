@@ -68,6 +68,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     AppService,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_FILTER, useClass: TypeOrmExceptionFilter },
+    // { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
   ],
 })
 export class AppModule {}
