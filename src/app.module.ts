@@ -14,6 +14,7 @@ import { OrdersModule } from './orders/orders.module';
 import { validate } from './config/validate';
 import { APP_FILTER } from '@nestjs/core';
 import { TypeOrmExceptionFilter } from './common/filters/ypeorm-exception.filter';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
   imports: [
@@ -65,6 +66,7 @@ import { TypeOrmExceptionFilter } from './common/filters/ypeorm-exception.filter
   controllers: [AppController],
   providers: [
     AppService,
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_FILTER, useClass: TypeOrmExceptionFilter },
   ],
 })
