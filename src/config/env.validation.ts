@@ -55,4 +55,8 @@ export class EnvironmentVariables {
 
   @IsEnum(NodeEnv)
   NODE_ENV: NodeEnv;
+
+  @IsString()
+  @IsNotEmpty()
+  CORS_ORIGINS: string;
 }
