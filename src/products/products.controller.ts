@@ -23,6 +23,7 @@ import { ProductPolicy } from './product.policy';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type {} from 'multer';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 
 @Controller('products')
 export class ProductsController {
@@ -63,6 +64,13 @@ export class ProductsController {
 
   @Post(':id/image')
   @Can(ProductPolicy, 'update')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: 2 * 1024 * 1024 } }),
   )
