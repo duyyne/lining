@@ -24,6 +24,9 @@ export class Product {
   @Column()
   categoryId: number;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  imageUrl: string | null;
+
   @ManyToOne(() => Category, (category) => category.products)
   @JoinColumn({ name: 'categoryId' })
   category: Category;

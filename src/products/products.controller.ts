@@ -2,12 +2,17 @@ import {
   Body,
   Controller,
   Delete,
+  FileTypeValidator,
   Get,
+  MaxFileSizeValidator,
   Param,
+  ParseFilePipe,
   ParseIntPipe,
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -16,6 +21,8 @@ import { Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { ProductPolicy } from './product.policy';
 import { ProductQueryDto } from './dto/product-query.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type {} from 'multer';
 
 @Controller('products')
 export class ProductsController {
@@ -52,5 +59,25 @@ export class ProductsController {
   @Can(ProductPolicy, 'delete')
   deleteProduct(@Param('id', ParseIntPipe) id: number) {
     return this.productsService.deleteProduct(id);
+  }
+
+  @Post(':id/image')
+  @Can(ProductPolicy, 'update')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 2 * 1024 * 1024 } }),
+  )
+  updateImage(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp)$/ }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+  ) {
+    return this.productsService.updateImage(id, file);
   }
 }

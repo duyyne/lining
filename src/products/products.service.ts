@@ -11,6 +11,16 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { CategoriesService } from '../categories/categories.service';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { paginatedResult } from '../common/paginated-result';
+import { randomUUID } from 'crypto';
+import { basename, join } from 'path';
+import { mkdir, unlink, writeFile } from 'fs/promises';
+
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const PRODUCT_IMAGE_DIR = join(process.cwd(), 'uploads', 'products');
 
 @Injectable()
 export class ProductsService {
@@ -88,5 +98,35 @@ export class ProductsService {
     await this.getOneProduct(id);
     await this.productsRepository.delete(id);
     return { message: 'Đã xóa sản phẩm' };
+  }
+
+  async updateImage(id: number, file: Express.Multer.File) {
+    const product = await this.getOneProduct(id);
+
+    const extension = IMAGE_EXTENSIONS[file.mimetype];
+    if (!extension) {
+      throw new BadRequestException('Định dạng ảnh không được hỗ trợ');
+    }
+
+    const fileName = `${randomUUID()}.${extension}`;
+    await mkdir(PRODUCT_IMAGE_DIR, { recursive: true });
+    await writeFile(join(PRODUCT_IMAGE_DIR, fileName), file.buffer);
+
+    try {
+      await this.productsRepository.update(id, {
+        imageUrl: `/uploads/products/${fileName}`,
+      });
+    } catch (error) {
+      await unlink(join(PRODUCT_IMAGE_DIR, fileName)).catch(() => undefined);
+      throw error;
+    }
+
+    if (product.imageUrl) {
+      await unlink(join(PRODUCT_IMAGE_DIR, basename(product.imageUrl))).catch(
+        () => undefined,
+      );
+    }
+
+    return this.getOneProduct(id);
   }
 }
